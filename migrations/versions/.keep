@@ -1,0 +1,3 @@
+# Alembic revision scripts live here.
+# Generate the first migration once the DB is reachable:
+#   alembic revision --autogenerate -m "initial schema"

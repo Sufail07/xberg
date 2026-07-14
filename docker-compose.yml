@@ -1,0 +1,94 @@
+# Full local stack for Xberg: Postgres + Redis + API + Celery worker.
+#
+#   docker compose up -d --build      # build image, start everything
+#   docker compose logs -f api        # tail the API logs
+#   docker compose down               # stop (keep data)
+#   docker compose down -v            # stop and wipe the database
+#
+# The `migrate` service runs Alembic once on startup and exits; `api` and
+# `worker` wait for it to finish before starting. App containers reach the
+# datastores by service name (postgres/redis), which is why POSTGRES_HOST and
+# REDIS_HOST are overridden below — the values in .env target host-run tools.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: xberg-postgres
+    environment:
+      POSTGRES_USER: xberg
+      POSTGRES_PASSWORD: xberg
+      POSTGRES_DB: xberg
+    ports:
+      - "5432:5432"
+    volumes:
+      - xberg_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xberg -d xberg"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: xberg-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - xberg_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot: apply the committed migrations, then exit. Revisions are baked into
+  # the image (migrations/versions/), so this never autogenerates at runtime.
+  migrate:
+    build: .
+    image: xberg-backend:latest
+    container_name: xberg-migrate
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    image: xberg-backend:latest
+    container_name: xberg-api
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+    command: ["uvicorn", "xberg.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    image: xberg-backend:latest
+    container_name: xberg-worker
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+    command: ["celery", "-A", "xberg.workers", "worker", "--loglevel=info"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+volumes:
+  xberg_pgdata:
+  xberg_redisdata:

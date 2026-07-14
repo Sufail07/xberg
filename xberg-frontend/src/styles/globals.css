@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Xberg design tokens — soft-black, layered, near-monochrome.
+ * Dark is the product default (see <html class="dark">). The light set is
+ * kept as a desaturated fallback so shadcn primitives stay theme-correct,
+ * but the app ships dark-locked.
+ *
+ * Hue is held near-neutral (low saturation, ~240 hue) so surfaces read as
+ * soft-black rather than blue-slate. Colour is reserved for P&L and a single
+ * restrained accent used only for focus/active/primary.
+ */
+@layer base {
+  :root {
+    /* Layered neutral surfaces (light fallback). */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 8%;
+
+    --primary: 221 70% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 10% 8%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 94%;
+    --accent-foreground: 240 10% 8%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 221 70% 52%;
+
+    /* Semantic P&L — the only saturated colour in the system. */
+    --profit: 152 58% 43%;
+    --loss: 0 72% 55%;
+
+    /* Grayscale chart ramp (radar / donut / bars / area fills). */
+    --chart-1: 240 5% 84%;
+    --chart-2: 240 4% 64%;
+    --chart-3: 240 4% 46%;
+    --chart-4: 240 5% 34%;
+    --chart-5: 240 6% 22%;
+
+    --radius: 0.65rem;
+  }
+
+  .dark {
+    /*
+     * Soft-black layered scale. Each surface steps up a few % in lightness:
+     * background (base) < card/popover < muted/accent < border hairlines.
+     */
+    --background: 240 6% 5%; /* ~#0b0b0d soft-black base */
+    --foreground: 0 0% 96%;
+    --card: 240 5% 8%; /* raised panels */
+    --card-foreground: 0 0% 96%;
+    --popover: 240 5% 10%; /* menus/dropdowns sit above cards */
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 217 82% 60%; /* restrained blue accent */
+    --primary-foreground: 240 10% 6%;
+    --secondary: 240 4% 13%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 240 4% 13%;
+    --muted-foreground: 240 5% 58%;
+    --accent: 240 4% 15%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 5% 16%; /* hairline dividers */
+    --input: 240 5% 16%;
+    --ring: 217 82% 60%;
+
+    --profit: 152 55% 48%;
+    --loss: 0 68% 58%;
+
+    /* Grayscale chart ramp, light→dark for layered fills on soft-black. */
+    --chart-1: 0 0% 88%;
+    --chart-2: 240 3% 66%;
+    --chart-3: 240 4% 48%;
+    --chart-4: 240 4% 32%;
+    --chart-5: 240 5% 22%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Tabular numerals for all monetary/statistical figures. */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
